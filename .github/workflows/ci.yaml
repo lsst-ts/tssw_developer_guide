@@ -7,6 +7,11 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+
     steps:
       - uses: actions/checkout@v2
 
@@ -19,13 +24,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools
           pip install -r requirements.txt
-          pip install ltd-conveyor
       - name: Build documentation
         run: sphinx-build -b html doc doc/_build/html
 
-      - name: Upload to LSST the Docs
+      - name: Upload to Docverse
+        uses: lsst-sqre/docverse-upload@v2
+        with:
+          org: rubin
+          project: tssw-developer
+          dir: doc/_build/html
+          github-token: ${{ github.token }}
+          comment-on-pr: "true"
         if: ${{ github.event_name == 'push' }}
-        env:
-          LTD_USERNAME: ${{ secrets.LTD_USERNAME }}
-          LTD_PASSWORD: ${{ secrets.LTD_PASSWORD }}
-        run: ltd upload --product tssw-developer --gh --dir doc/_build/html
